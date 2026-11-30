@@ -36,8 +36,28 @@ export default function RecentlyPlayed({ games }: RecentlyPlayedProps) {
       return timeB - timeA; // sortam descrescator dupa lastPlayed (cel mai recent primul)
     });
 
-  // daca nu exista jocuri recent jucate (in ultimele 7 zile) afisam un mesaj in card
-  if (recentGames.length === 0) {
+  const playedGamesSorted = (games ?? [])
+    .filter((game) => {
+      if(!game.lastPlayed) return false; // daca nu exista lastPlayed => nu includ
+      const playedTime = new Date(game.lastPlayed).getTime(); // luam timestampul pentru lastPlayed
+      return !Number.isNaN(playedTime); // daca data este valida => includ
+
+    })
+    .sort((a,b) =>
+    { 
+      const timeA = new Date(a.lastPlayed!).getTime(); // folosim ! pentru a spune ca lastPlayed nu e null aici
+      const timeB = new Date(b.lastPlayed!).getTime();
+      return timeB - timeA; // sortam descrescator dupa lastPlayed (cel mai recent primul)
+    });
+
+    // fallback
+    const fallback = recentGames.length === 0 ? playedGamesSorted[0] ?? null : null;
+
+
+const isRecent = recentGames.length > 0; // daca exista jocuri recent jucate
+const targetGame = isRecent ? recentGames[0] : fallback; // daca exista jocuri recent jucate luam primul => luam ultimu joc jucat
+
+if (!targetGame) {
     return (
       <section className="recently-played-card">
         <div className="recently-played-header">
@@ -50,36 +70,37 @@ export default function RecentlyPlayed({ games }: RecentlyPlayedProps) {
     );
   }
 
-  // luam primul joc din lista sortata (cel mai recent jucat)
-  const latestGame = recentGames[0];
-  // formatam data lastPlayed pentru afisare
-  const formattedLastPlayed = latestGame.lastPlayed
-    ? new Date(latestGame.lastPlayed).toLocaleDateString()
+ // formatam data lastPlayed pentru afisare
+  const formattedLastPlayed = targetGame.lastPlayed
+    ? new Date(targetGame.lastPlayed).toLocaleDateString()
     : "";
+
+  // alegem textul din dreapta in functie de cat de recent e jocul
+  const subtitleText = isRecent
+    ? `Last played: ${formattedLastPlayed}`
+    : `Last played more than 7 days ago (${formattedLastPlayed})`;
 
   return (
     <section className="recently-played-card">
       <div className="recently-played-header">
         <span className="recently-played-badge">Recently Played</span>
-        <span className="recently-played-subtitle">
-          Last played: {formattedLastPlayed}
-        </span>
+        <span className="recently-played-subtitle">{subtitleText}</span>
       </div>
 
       <div className="recently-played-body">
         {/* afisam coperta doar daca exista coverUrl */}
-        {latestGame.coverUrl && (
+        {targetGame.coverUrl && (
           <img
-            src={latestGame.coverUrl}
-            alt={latestGame.title}
+            src={targetGame.coverUrl}
+            alt={targetGame.title}
             className="recently-played-cover"
           />
         )}
 
         <div className="recently-played-info">
-            <Link to={`/game/${latestGame.id}`} className="recently-played-link">
-            <h3 className="recently-played-title">{latestGame.title}</h3>
-            </Link>
+          <Link to={`/game/${targetGame.id}`} className="recently-played-link">
+            <h3 className="recently-played-title">{targetGame.title}</h3>
+          </Link>
         </div>
       </div>
     </section>
