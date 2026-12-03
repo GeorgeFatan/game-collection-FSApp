@@ -3,6 +3,7 @@ import * as nodemailer from 'nodemailer';
 
 @Injectable()
 export class MailService {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
   private transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
@@ -12,6 +13,7 @@ export class MailService {
   });
 
   async sendTwoFactorCode(to: string, code: string) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     await this.transporter.sendMail({
       from: `"Game Collection" <${process.env.MAIL_USER}>`,
       to,
