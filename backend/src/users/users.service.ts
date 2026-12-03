@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma.service';
@@ -54,7 +52,10 @@ export class UsersService {
     });
   }
 
-  async uploadAvatar(userId: number, file: Express.Multer.File) {
+  async uploadAvatar(
+    userId: number,
+    file: { buffer: Buffer; mimetype: string },
+  ) {
     const fileName = `avatar-${userId}-${Date.now()}.jpg`;
 
     const { data, error } = await this.supabase.storage
@@ -82,6 +83,40 @@ export class UsersService {
         id: true,
         email: true,
         avatarUrl: true,
+      },
+    });
+  }
+
+  // 2fa user login
+  async setTwoFactorCode(userId: number, code: string, expiresAt: Date) {
+    const hashedCode = await bcrypt.hash(code, 10); // hashurim codu pt security
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        twoFactorCode: hashedCode,
+        twoFactorExpiresAt: expiresAt,
+        twoFactorAttempts: 0, // resetam attempts la 0
+      },
+    });
+  }
+
+  async incrementTwoFactorAttempts(userId: number) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        twoFactorAttempts: { increment: 1 },
+      },
+    });
+  }
+
+  async clearTwoFactorCode(userId: number) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        twoFactorCode: null,
+        twoFactorExpiresAt: null,
+        twoFactorAttempts: 0,
       },
     });
   }
