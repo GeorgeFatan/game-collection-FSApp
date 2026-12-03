@@ -1,35 +1,37 @@
-GameShelf Collection
+# GameShelf Collection
 
-LIVE DEMO: 
-            https://game-collection-fs-app.vercel.app/
-!!!! Performance Notice (Render free tier) 
-            - The backend is hosted on Render using the free tier
-            - Free instances automatically spin down after periods of inactivity, which causes a cold start delay up to 50 seconds on the first user request of the day.
-            - This delay is not related to application performance or implementation quality, it is a limitation of the hosting plan
+**LIVE DEMO:** https://game-collection-fs-app.vercel.app/
 
-The frontend (React + Vite) is deployed on Vercel
-The backend (NestJS) is deployed on Render
-The application uses Supabase PostgreSQL as its database provider
+> **Performance Notice (Render Free Tier):**
+> The backend is hosted on Render using the free tier. Free instances automatically spin down after periods of inactivity, which causes a cold-start delay of up to 50 seconds on the first request of the day. This delay is a limitation of the hosting plan, not application performance.
 
-GameShelf Collection is a personal full‑stack project built to help me understand how modern web applications are structured and how the frontend communicates with the backend. 
-The application allows users to create an account and manage their own video game collection.
+## Overview
 
-The project was developed as a practical exercise in building a complete client‑server system. Users can register, log in, add games to their collection, view details, and remove entries. 
-All data is stored securely and associated with the authenticated user. 
-The main goal of this project is to gain hands‑on experience with full‑stack development, authentication, routing, and database management.
+GameShelf Collection is a full-stack web application that allows users to create an account, authenticate securely with Two-Factor Authentication (2FA), and manage their personal video game collection.
 
-Technologies Used
-  
-#Frontend : React
+## Architecture & Deployment
 
-#Backend
-  - NestJS
-  - Prisma ORM
-  - JWT
+* **Frontend:** React + TypeScript + Vite (deployed on **Vercel**)
+* **Backend:** NestJS + Prisma ORM (deployed on **Render**)
+* **Database:** PostgreSQL (hosted on **Supabase**)
+* **Transactional Email:** Brevo REST API (for 2FA verification codes)
 
-Features
-  - User registration and login  
-  - Protected routes based on JWT  
-  - Add, delete, and view games in a personal collection (Using public API)
-  - Interface built with React  
-  
+## Technologies Used
+
+### Frontend
+* React
+* TypeScript
+* Vite
+
+### Backend
+* NestJS
+* Prisma ORM
+* JWT Authentication
+* Brevo API (Email 2FA)
+
+## Features
+
+* **User Registration & Login** with password hashing
+* **Email-Based Two-Factor Authentication (2FA):** 6-digit one-time verification code sent via Brevo API with 5-minute expiration
+* **Protected Routes** secured with JWT
+* **Personal Game Shelf:** Add, view details, and remove games using a public gaming API
