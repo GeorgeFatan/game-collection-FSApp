@@ -26,7 +26,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(FileInterceptor('file'))
   uploadAvatar(
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile() file: Parameters<UsersService['uploadAvatar']>[1],
     @User() user: AuthUser,
   ) {
     return this.usersService.uploadAvatar(user.id, file);
