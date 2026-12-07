@@ -29,9 +29,16 @@
 
 /*button*/
 .login-button{
-    margin-top: 20px;
+    margin-top: 5px;
     width: 300px;
     padding: 10px;
+}
+
+.input-group{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: red;
 }
 
 /*media queries*/

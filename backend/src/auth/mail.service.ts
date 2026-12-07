@@ -1,30 +1,28 @@
-import { Injectable } from '@nestjs/common';
-import * as nodemailer from 'nodemailer';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 @Injectable()
 export class MailService {
-  private transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: process.env.MAIL_USER,
-      pass: process.env.MAIL_PASS,
-    },
-  });
-
   async sendTwoFactorCode(to: string, code: string) {
-    await this.transporter.sendMail({
-      from: `"Game Collection" <${process.env.MAIL_USER}>`,
-      to,
-      subject: 'Your 2FA Verification Code',
-      text: `Your verification code is: ${code}. It expires in 5 minutes.`,
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 16px;">
-          <h2>Two-Factor Authentication</h2>
-          <p>Use the following code to complete your login:</p>
-          <p style="font-size: 28px; font-weight: bold; letter-spacing: 4px;">${code}</p>
-          <p>This code will expire in <strong>5 minutes</strong>.</p>
-        </div>
-      `,
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'api-key': process.env.BREVO_API_KEY,
+      },
+      body: JSON.stringify({
+        sender: {
+          name: 'Game Collection',
+          email: process.env.BREVO_SENDER_EMAIL,
+        },
+        to: [{ email: to }],
+        subject: 'Your 2FA Verification Code',
+        htmlContent: `<h2>Your 2FA code is: <b>${code}</b></h2><p>Expires in 5 minutes.</p>`,
+      }),
     });
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new InternalServerErrorException(`Brevo error: ${err}`);
+    }
   }
 }
