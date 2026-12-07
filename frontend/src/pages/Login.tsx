@@ -130,7 +130,6 @@ export default function Login() {
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
             className="login-input"
-            required
           />
           <button
             className="nav-button login-button"
