@@ -1,65 +1,99 @@
-
-.login-form{
-    margin-top: 100px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
+.login-form {
+  margin-top: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 /*title*/
-.login-title{
-    font-size: 24px;
-    margin-bottom: 20px;
+.login-title {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 320px;
+  color: red;
 }
 
 /*input*/
 .login-input {
-  width: 320px;
+  width: 100%;
   padding: 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.1);
   color: var(--text-h);
   text-align: center;
-  box-sizing: border-box; 
-  display: block; 
-  margin: 0 auto; 
+  box-sizing: border-box;
+  display: block;
 }
 
 /*button*/
-.login-button{
-    margin-top: 5px;
-    width: 300px;
-    padding: 10px;
+.login-button {
+  margin-top: 5px;
+  width: 300px;
+  padding: 10px;
 }
 
-.input-group{
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    color: red;
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 42px;
+}
+
+.show-password-button {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #a0a0b0;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.show-password-button:hover {
+  color: #ffffff;
 }
 
 /*media queries*/
-@media(max-width: 768px){
-    .login-form{
-        margin-top: 60px;
-        gap: 10px;
-    }
+@media (max-width: 768px) {
+  .login-form {
+    margin-top: 60px;
+    gap: 10px;
+  }
 
-    .login-title{
-        font-size: 22px;
-        margin-bottom: 10px;
-    }
+  .login-title {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
 
-    .login-input{
-        width: 80%;
-    }
+  .input-group {
+    width: 80%;
+  }
 
-    .login-button{
-        width: 80%;
-        margin-top: 15px;
-    }
+  .login-input {
+    width: 100%;
+  }
 
+  .login-button {
+    width: 80%;
+    margin-top: 15px;
+  }
 }
