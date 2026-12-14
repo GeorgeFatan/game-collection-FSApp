@@ -100,6 +100,8 @@ export default function Shelf() {
     });
   }
 
+  
+
   return (
     <div className="shelf-page">
       {/* Header sus */}
