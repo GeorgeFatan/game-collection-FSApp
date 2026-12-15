@@ -3,24 +3,40 @@ import { useNavigate } from "react-router-dom";
 import "../style/RegisterPage.css";
 
 interface FieldErrors {
+  username?: string;
   email?: string;
   password?: string;
 }
 
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
 export default function Register() {
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [errorMsg, setErrorMsg] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
 
   function validateRegisterInput(): boolean {
     const newErrors: FieldErrors = {};
+    const trimmedUsername = username.trim();
+    const trimmedEmail = email.trim();
 
-    if (!email.trim()) {
-      newErrors.email = "Te rog să introduci emailul";
+    if (!trimmedUsername) {
+      newErrors.username = "Te rog să introduci numele de utilizator";
+    } else if (trimmedUsername.length < 3) {
+      newErrors.username = "Username-ul trebuie să aibă cel puțin 3 caractere";
     }
+
+    if (!trimmedEmail) {
+      newErrors.email = "Te rog să introduci emailul";
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
+      newErrors.email = "Te rog să introduci o adresă de email validă";
+    }
+
     if (!password.trim()) {
       newErrors.password = "Te rog să introduci parola";
     }
@@ -31,6 +47,7 @@ export default function Register() {
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
+    setErrorMsg("");
 
     if (!validateRegisterInput()) {
       return;
@@ -39,24 +56,31 @@ export default function Register() {
     setIsSubmitting(true);
 
     try {
+      const trimmedUsername = username.trim();
+      const trimmedEmail = email.trim();
+
       const res = await fetch(
         `${import.meta.env.VITE_API_BASE_URL}/auth/register`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email.trim(), password }),
+          body: JSON.stringify({
+            username: trimmedUsername,
+            email: trimmedEmail,
+            password,
+          }),
         },
       );
 
       if (!res.ok) {
         const error = await res.json();
-        alert(error.message || "Registration failed");
+        setErrorMsg(error.message || "Registration failed");
         return;
       }
 
       navigate("/login");
     } catch {
-      alert("Network error. Please try again.");
+      setErrorMsg("Network error. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -69,6 +93,26 @@ export default function Register() {
   return (
     <form className="register-form" onSubmit={handleRegister} noValidate>
       <h2 className="register-title">Please register your account....</h2>
+
+      {errorMsg && <p className="field-error">{errorMsg}</p>}
+
+      <div className="input-group">
+        <input
+          type="text"
+          placeholder="Username"
+          value={username}
+          onChange={(e) => {
+            setUsername(e.target.value);
+            if (fieldErrors.username) {
+              setFieldErrors((prev) => ({ ...prev, username: undefined }));
+            }
+          }}
+          className="register-input"
+        />
+        {fieldErrors.username && (
+          <span className="field-error">{fieldErrors.username}</span>
+        )}
+      </div>
 
       <div className="input-group">
         <input
