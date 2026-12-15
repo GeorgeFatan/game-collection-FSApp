@@ -16,17 +16,25 @@ export class AuthService {
     private mailService: MailService,
   ) {}
 
-  async register(email: string, password: string) {
-    const existingUser = await this.usersService.findByEmail(email);
+  async register(email: string, password: string, username: string) {
+    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedUsername = username.trim();
+
+    const existingUser = await this.usersService.findByEmail(normalizedEmail);
     if (existingUser) {
       throw new Error('User already exists');
     }
 
-    const user = await this.usersService.create(email, password);
+    const user = await this.usersService.create(
+      normalizedEmail,
+      password,
+      normalizedUsername,
+    );
 
     return {
       id: user.id,
       email: user.email,
+      username: user.username,
     };
   }
 
@@ -57,7 +65,7 @@ export class AuthService {
   }
 
   // eslint-disable-next-line prettier/prettier
-  async verify2FA(email: string, code: string){
+  async verify2FA(email: string, code: string) {
     const user = await this.usersService.findByEmail(email);
 
     if (!user || !user.twoFactorCode || !user.twoFactorExpiresAt) {
@@ -95,6 +103,7 @@ export class AuthService {
       user: {
         id: user.id,
         email: user.email,
+        username: user.username,
       },
     };
   }

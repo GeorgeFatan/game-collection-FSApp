@@ -20,13 +20,15 @@ export class UsersService {
     });
   }
 
-  async create(email: string, password: string) {
+  async create(email: string, password: string, username?: string) {
     const hashedPassword = await bcrypt.hash(password, 10);
+    const normalizedUsername = username?.trim() || null;
 
     return this.prisma.user.create({
       data: {
         email,
         password: hashedPassword,
+        username: normalizedUsername,
       },
     });
   }
@@ -48,6 +50,7 @@ export class UsersService {
         id: true,
         email: true,
         avatarUrl: true,
+        username: true,
       },
     });
   }
@@ -83,6 +86,7 @@ export class UsersService {
         id: true,
         email: true,
         avatarUrl: true,
+        username: true,
       },
     });
   }
